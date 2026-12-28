@@ -1,0 +1,535 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050505">
+<title></title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --bg: #050505;
+  --glass: rgba(255,255,255,.055);
+  --border: rgba(255,255,255,.10);
+  --text: #fff;
+  --muted: #777;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: Inter, Arial, sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 0%,
+    rgba(255,255,255,.045), transparent 55%);
+  pointer-events: none;
+  z-index: -1;
+}
+
+.app {
+  max-width: 1500px;
+  margin: auto;
+  padding: 35px;
+}
+
+/* PLAYER */
+
+.player-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16/9;
+  background: #080808;
+  border-radius: 22px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  box-shadow: 0 25px 100px #000;
+  animation: enter .8s ease;
+}
+
+video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #000;
+}
+
+.controls {
+  position: absolute;
+  bottom: 20px;
+  left: 20px;
+  right: 20px;
+
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  padding: 12px;
+  border: 1px solid rgba(255,255,255,.10);
+  background: rgba(20,20,20,.50);
+
+  backdrop-filter: blur(25px);
+  -webkit-backdrop-filter: blur(25px);
+
+  border-radius: 18px;
+
+  opacity: 0;
+  transform: translateY(12px);
+  transition: .35s ease;
+}
+
+.player-wrap:hover .controls,
+.player-wrap:focus-within .controls,
+.player-wrap.show-controls .controls {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.glass-btn {
+  border: 1px solid rgba(255,255,255,.12);
+  background: rgba(255,255,255,.06);
+  color: white;
+
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+
+  display: grid;
+  place-items: center;
+
+  cursor: pointer;
+  font-size: 16px;
+  transition: .25s;
+}
+
+.glass-btn:hover {
+  background: rgba(255,255,255,.16);
+  transform: scale(1.05);
+}
+
+.progress {
+  flex: 1;
+  height: 4px;
+  accent-color: white;
+  cursor: pointer;
+}
+
+.time {
+  font-size: 12px;
+  color: #aaa;
+  white-space: nowrap;
+}
+
+/* LIBRARY */
+
+.library {
+  margin-top: 40px;
+  animation: enter 1s ease;
+}
+
+.library-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 22px;
+}
+
+.library-head h2 {
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.search {
+  background: var(--glass);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  color: white;
+  padding: 12px 16px;
+  outline: none;
+  width: 220px;
+  backdrop-filter: blur(20px);
+}
+
+.search:focus {
+  border-color: rgba(255,255,255,.3);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+
+.card {
+  cursor: pointer;
+  min-width: 0;
+  transition: .3s ease;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+}
+
+.thumb {
+  aspect-ratio: 16/9;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #111;
+  border: 1px solid var(--border);
+  position: relative;
+}
+
+.thumb video {
+  pointer-events: none;
+}
+
+.thumb::after {
+  content: "▶";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: white;
+  font-size: 20px;
+  background: rgba(0,0,0,.2);
+  opacity: 0;
+  transition: .3s;
+}
+
+.card:hover .thumb::after {
+  opacity: 1;
+}
+
+.card.active .thumb {
+  border-color: rgba(255,255,255,.55);
+}
+
+.card-name {
+  font-size: 13px;
+  color: #bbb;
+  margin-top: 12px;
+  transition: .3s;
+}
+
+.card:hover .card-name,
+.card.active .card-name {
+  color: white;
+}
+
+.empty {
+  color: var(--muted);
+  padding: 30px 0;
+}
+
+/* ANIMATION */
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 1000px) {
+  .grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 650px) {
+  .app {
+    padding: 15px;
+  }
+
+  .player-wrap {
+    border-radius: 15px;
+  }
+
+  .controls {
+    bottom: 10px;
+    left: 10px;
+    right: 10px;
+    padding: 8px;
+    gap: 8px;
+    border-radius: 14px;
+    opacity: 1;
+    transform: none;
+  }
+
+  .glass-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+  }
+
+  .time {
+    font-size: 10px;
+  }
+
+  .library {
+    margin-top: 25px;
+  }
+
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .search {
+    width: 130px;
+  }
+
+  .card-name {
+    font-size: 12px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+  <div class="player-wrap" id="playerWrap">
+
+    <video id="mainVideo" playsinline>
+    </video>
+
+    <div class="controls">
+
+      <button class="glass-btn" id="playBtn">▶</button>
+
+      <span class="time" id="currentTime">0:00</span>
+
+      <input type="range"
+        class="progress"
+        id="progress"
+        min="0"
+        max="100"
+        value="0">
+
+      <span class="time" id="duration">0:00</span>
+
+      <button class="glass-btn" id="muteBtn">♫</button>
+
+      <button class="glass-btn" id="fullBtn">⛶</button>
+
+    </div>
+
+  </div>
+
+  <div class="library">
+
+    <div class="library-head">
+      <h2>Library</h2>
+
+      <input
+        class="search"
+        id="search"
+        placeholder="Search..."
+      >
+    </div>
+
+    <div class="grid" id="grid"></div>
+
+    <div class="empty" id="empty" hidden>
+      Nothing found
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+
+// ADD YOUR VIDEOS HERE
+
+const videos = [
+  {
+    name: "Video 01",
+    src: "videos/video1.mp4"
+  },
+  {
+    name: "Video 02",
+    src: "videos/video2.mp4"
+  },
+  {
+    name: "Video 03",
+    src: "videos/video3.mp4"
+  }
+];
+
+const video = document.getElementById("mainVideo");
+const grid = document.getElementById("grid");
+const playBtn = document.getElementById("playBtn");
+const progress = document.getElementById("progress");
+const currentTime = document.getElementById("currentTime");
+const duration = document.getElementById("duration");
+const muteBtn = document.getElementById("muteBtn");
+const fullBtn = document.getElementById("fullBtn");
+const playerWrap = document.getElementById("playerWrap");
+const search = document.getElementById("search");
+const empty = document.getElementById("empty");
+
+let current = 0;
+
+function formatTime(seconds) {
+  if (!Number.isFinite(seconds)) return "0:00";
+
+  let m = Math.floor(seconds / 60);
+  let s = Math.floor(seconds % 60);
+
+  return m + ":" + String(s).padStart(2, "0");
+}
+
+function render(filter = "") {
+  grid.innerHTML = "";
+
+  const filtered = videos
+    .map((item, index) => ({...item, index}))
+    .filter(item =>
+      item.name.toLowerCase().includes(filter.toLowerCase())
+    );
+
+  empty.hidden = filtered.length !== 0;
+
+  filtered.forEach(item => {
+    const card = document.createElement("div");
+    card.className = "card";
+
+    if (item.index === current) {
+      card.classList.add("active");
+    }
+
+    const thumb = document.createElement("div");
+    thumb.className = "thumb";
+
+    const preview = document.createElement("video");
+    preview.src = item.src;
+    preview.preload = "metadata";
+    preview.muted = true;
+
+    preview.addEventListener("loadedmetadata", () => {
+      preview.currentTime = Math.min(1, preview.duration / 2);
+    });
+
+    thumb.appendChild(preview);
+
+    const name = document.createElement("div");
+    name.className = "card-name";
+    name.textContent = item.name;
+
+    card.appendChild(thumb);
+    card.appendChild(name);
+
+    card.onclick = () => selectVideo(item.index);
+
+    grid.appendChild(card);
+  });
+}
+
+function selectVideo(index) {
+  current = index;
+
+  video.src = videos[index].src;
+  video.load();
+
+  render(search.value);
+
+  playerWrap.classList.add("show-controls");
+
+  video.play().catch(() => {
+    playBtn.textContent = "▶";
+  });
+
+  playerWrap.scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+}
+
+playBtn.onclick = () => {
+  if (video.paused) {
+    video.play();
+  } else {
+    video.pause();
+  }
+};
+
+video.onplay = () => {
+  playBtn.textContent = "Ⅱ";
+};
+
+video.onpause = () => {
+  playBtn.textContent = "▶";
+};
+
+video.ontimeupdate = () => {
+  if (video.duration) {
+    progress.value =
+      video.currentTime / video.duration * 100;
+  }
+
+  currentTime.textContent = formatTime(video.currentTime);
+};
+
+video.onloadedmetadata = () => {
+  duration.textContent = formatTime(video.duration);
+};
+
+video.onended = () => {
+  playBtn.textContent = "▶";
+};
+
+progress.oninput = () => {
+  if (video.duration) {
+    video.currentTime =
+      progress.value / 100 * video.duration;
+  }
+};
+
+muteBtn.onclick = () => {
+  video.muted = !video.muted;
+  muteBtn.textContent = video.muted ? "×" : "♫";
+};
+
+fullBtn.onclick = async () => {
+  if (!document.fullscreenElement) {
+    await playerWrap.requestFullscreen();
+  } else {
+    await document.exitFullscreen();
+  }
+};
+
+search.oninput = () => render(search.value);
+
+// Initial video
+if (videos.length) {
+  video.src = videos[0].src;
+}
+
+render();
+
+</script>
+
+</body>
+</html>
